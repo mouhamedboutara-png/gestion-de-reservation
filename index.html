@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Gestion de reservation</title>
+    </head>
+    <body style="background-color: aquamarine;">
+        <h1><strong>welcome to our reservation website</strong></h1>
+        <h1>please enter you information to verify reservation</h1>
+        <form id="reservation">
+            <label for="name">name:</label>
+            <input type="text" id="name" placeholder="name">
+            <br><br>
+            <label for="nomsalle">nom de salle:</label>
+            <input type="text" id="nomsalle" placeholder="nom de salle">
+            <br><br>
+            <label for="date">date:</label>
+            <input type="date" id="date">
+            <br><br>
+            <label for="heur_debut">heur_debut:</label>
+            <input type="time" id="heur_debut">
+            <br><br>
+            <label for="heur_fin">heur_fin:</label>
+            <input type="time" id="heur_fin">
+            <br><br>
+            <label for="nbrepersonne">nombre de personne:</label>
+            <input type="number" id="nbrepersonne" min="1" placeholder="nombre de personne">
+            <br><br>
+        </form>
+        <button type="button" onclick="verifier()">verifier</button>
+
+        <h1><strong>annuler une reservation</strong></h1>
+        <label for="id_reservation">ID de reservation:</label>
+        <input type="number" id="id_reservation" min="1" placeholder="ex: 1">
+        <button type="button" onclick="annuler()">annuler reservation</button>
+
+        <h1><strong>you can add a salle here</strong></h1>
+        <form id="salle">
+            <label for="nomsalle2">nom de salle:</label>
+            <input type="text" id="nomsalle2" placeholder="nom salle">
+            <br><br>
+            <label for="capacite">capacite:</label>
+            <input type="number" id="capacite" min="1" placeholder="capacity">
+            <br><br>
+            <label for="tarif_horaire">tarif_horaire:</label>
+            <input type="number" id="tarif_horaire" min="0" step="any" placeholder="tarif_horaire">
+            <br><br>
+            <label for="equipements">equipements:</label>
+            <input type="text" id="equipements" placeholder="equipements">
+            <br><br>
+        </form>
+        <button type="button" onclick="ajouter_salle()">ajouter salle</button>
+
+        <h1><strong>statistiques</strong></h1>
+        <button type="button" onclick="afficher_stats()">salle populaire &amp; reservations par mois</button>
+
+        <hr>
+        <h2>Resultat :</h2>
+        <pre id="resultat" style="background: #ffffff; padding: 12px; border: 1px solid #333; white-space: pre-wrap;">Aucun resultat pour le moment.</pre>
+
+        <script>
+            function afficherResultat(texte) {
+                document.getElementById("resultat").textContent = texte;
+            }
+
+            async function envoyerAction(paramsObj) {
+                try {
+                    let data = new URLSearchParams(paramsObj);
+                    let response = await fetch("http://localhost:8080", {
+                        method: "POST",
+                        body: data
+                    });
+                    return await response.text();
+                } catch (err) {
+                    return "Erreur de connexion au serveur C (verifier que server.exe tourne sur le port 8080).";
+                }
+            }
+
+            async function verifier() {
+                let name = document.getElementById("name").value.trim();
+                let nomsalle = document.getElementById("nomsalle").value.trim();
+                let date = document.getElementById("date").value;
+                let heur_debut = document.getElementById("heur_debut").value;
+                let heur_fin = document.getElementById("heur_fin").value;
+                let nbrepersonne = document.getElementById("nbrepersonne").value;
+
+                let result = await envoyerAction({
+                    action: "verify",
+                    name: name,
+                    nomsalle: nomsalle,
+                    date: date,
+                    heur_debut: heur_debut,
+                    heur_fin: heur_fin,
+                    nbrepersonne: nbrepersonne
+                });
+                afficherResultat(result);
+            }
+
+            async function annuler() {
+                let id_reservation = document.getElementById("id_reservation").value.trim();
+                let result = await envoyerAction({
+                    action: "CANCEL",
+                    id_reservation: id_reservation
+                });
+                afficherResultat(result);
+            }
+
+            async function ajouter_salle() {
+                let nomsalle2 = document.getElementById("nomsalle2").value.trim();
+                let capacite = document.getElementById("capacite").value;
+                let tarif_horaire = document.getElementById("tarif_horaire").value;
+                let equipements = document.getElementById("equipements").value.trim();
+
+                let result = await envoyerAction({
+                    action: "ADD",
+                    nomsalle2: nomsalle2,
+                    capacite: capacite,
+                    tarif_horaire: tarif_horaire,
+                    equipements: equipements
+                });
+                afficherResultat(result);
+            }
+
+            async function afficher_stats() {
+                let result = await envoyerAction({
+                    action: "STATS"
+                });
+                afficherResultat(result);
+            }
+        </script>
+    </body>
+</html>
